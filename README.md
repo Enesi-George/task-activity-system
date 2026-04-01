@@ -48,6 +48,9 @@ cp .env.example .env
 docker compose up --build -d
 docker compose exec app npx prisma migrate deploy
 ```
+#### To check server log
+docker compose logs app -f
+
 
 App available at `http://localhost:3021`
 
