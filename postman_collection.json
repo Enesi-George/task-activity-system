@@ -1,0 +1,298 @@
+{
+  "info": {
+    "name": "Task Activity System",
+    "description": "API collection for the Xanadu Digital Task Activity System assessment.\n\n**Setup:**\n1. Import this collection\n2. Import the environment file `postman_environment.json`\n3. Run **Register** or **Login** — the `token` variable is set automatically\n4. All Task requests use `{{token}}` via the collection-level auth",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "task_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  pm.collectionVariables.set('token', json.access_token);",
+                  "  console.log('Token saved:', json.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"secret123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Register a new user. Automatically saves the returned `access_token` to the `token` collection variable."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n}"
+            },
+            {
+              "name": "409 Email already in use",
+              "status": "Conflict",
+              "code": 409,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"statusCode\": 409,\n  \"message\": \"Email already in use\",\n  \"timestamp\": \"2026-04-01T00:00:00.000Z\",\n  \"path\": \"/auth/register\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.collectionVariables.set('token', json.access_token);",
+                  "  console.log('Token saved:', json.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"secret123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login with existing credentials. Automatically saves the returned `access_token` to the `token` collection variable."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n}"
+            },
+            {
+              "name": "401 Invalid credentials",
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"statusCode\": 401,\n  \"message\": \"Invalid credentials\",\n  \"timestamp\": \"2026-04-01T00:00:00.000Z\",\n  \"path\": \"/auth/login\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tasks",
+      "description": "All requests inherit the Bearer token from the collection-level auth. Run Login first to populate it.",
+      "item": [
+        {
+          "name": "Create Task",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  pm.collectionVariables.set('task_id', json.id);",
+                  "  console.log('task_id saved:', json.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Launch new feature\",\n  \"description\": \"Implement and ship the onboarding flow\",\n  \"status\": \"PENDING\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tasks",
+              "host": ["{{base_url}}"],
+              "path": ["tasks"]
+            },
+            "description": "Create a new task. The `userId` is extracted automatically from the JWT. Saves the returned `id` to `task_id`."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n  \"title\": \"Launch new feature\",\n  \"description\": \"Implement and ship the onboarding flow\",\n  \"status\": \"PENDING\",\n  \"createdAt\": \"2026-04-01T00:00:00.000Z\",\n  \"updatedAt\": \"2026-04-01T00:00:00.000Z\",\n  \"userId\": \"a1b2c3d4-...\",\n  \"createdBy\": {\n    \"id\": \"a1b2c3d4-...\",\n    \"email\": \"user@example.com\"\n  }\n}"
+            },
+            {
+              "name": "400 Validation error",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"statusCode\": 400,\n  \"message\": [\"title should not be empty\"],\n  \"timestamp\": \"2026-04-01T00:00:00.000Z\",\n  \"path\": \"/tasks\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Tasks",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/tasks?page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["tasks"],
+              "query": [
+                { "key": "page",   "value": "1",  "description": "Page number (default: 1)" },
+                { "key": "limit",  "value": "10", "description": "Items per page, max 100 (default: 10)" },
+                { "key": "status", "value": "",   "description": "Filter by status: PENDING | IN_PROGRESS | COMPLETED", "disabled": true }
+              ]
+            },
+            "description": "List all tasks with pagination. Optionally filter by `status`. Response is cached in Redis for 60 seconds."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n      \"title\": \"Launch new feature\",\n      \"description\": \"Implement and ship the onboarding flow\",\n      \"status\": \"PENDING\",\n      \"createdAt\": \"2026-04-01T00:00:00.000Z\",\n      \"updatedAt\": \"2026-04-01T00:00:00.000Z\",\n      \"userId\": \"a1b2c3d4-...\",\n      \"createdBy\": {\n        \"id\": \"a1b2c3d4-...\",\n        \"email\": \"user@example.com\"\n      }\n    }\n  ],\n  \"meta\": {\n    \"total\": 1,\n    \"page\": 1,\n    \"limit\": 10,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Tasks (filter by status)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/tasks?status=PENDING&page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["tasks"],
+              "query": [
+                { "key": "status", "value": "PENDING", "description": "PENDING | IN_PROGRESS | COMPLETED" },
+                { "key": "page",   "value": "1" },
+                { "key": "limit",  "value": "10" }
+              ]
+            },
+            "description": "Filter tasks by status. Change `status` query param to `IN_PROGRESS` or `COMPLETED` as needed."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Task",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["tasks", "{{task_id}}"]
+            },
+            "description": "Update any field on a task. All fields are optional. Uses `task_id` saved by Create Task.\n\nValid status transitions: `PENDING` → `IN_PROGRESS` → `COMPLETED`"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n  \"title\": \"Launch new feature\",\n  \"description\": \"Implement and ship the onboarding flow\",\n  \"status\": \"IN_PROGRESS\",\n  \"createdAt\": \"2026-04-01T00:00:00.000Z\",\n  \"updatedAt\": \"2026-04-01T00:01:00.000Z\",\n  \"userId\": \"a1b2c3d4-...\",\n  \"createdBy\": {\n    \"id\": \"a1b2c3d4-...\",\n    \"email\": \"user@example.com\"\n  }\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "status": "Not Found",
+              "code": 404,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"statusCode\": 404,\n  \"message\": \"Task with id \\\"550e8400-...\\\" not found\",\n  \"timestamp\": \"2026-04-01T00:00:00.000Z\",\n  \"path\": \"/tasks/550e8400-...\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Task (mark completed)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["tasks", "{{task_id}}"]
+            },
+            "description": "Mark a task as COMPLETED."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
