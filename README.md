@@ -1,6 +1,6 @@
 # Task Activity System
 
-A real-time task management backend built for the Xanadu Digital Backend Engineer assessment.
+A real-time task management update broadcast.
 
 ---
 
