@@ -20,8 +20,9 @@ export class AuthService {
 
     const hashedPassword = await bcrypt.hash(dto.password, 10);
     const user = await this.usersService.create(dto.email, hashedPassword);
+    const { password: _, ...safeUser } = user;
     const result = {
-      user,
+      user: safeUser,
       access_token: this.signToken(user.id, user.email),
     }
 
@@ -38,8 +39,9 @@ export class AuthService {
     if (!passwordMatch) {
       throw new UnauthorizedException('Invalid credentials');
     }
+    const { password: _, ...safeUser } = user;
     const result = {
-      user,
+      user: safeUser,
       access_token: this.signToken(user.id, user.email),
     }
 
